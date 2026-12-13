@@ -15,7 +15,7 @@ Outil privé de prospection pour TalentFlux : il regroupe les offres d'emploi (I
 
 | Élément | Où |
 |---|---|
-| Interface (HTML + JS, sans build) | `index.html`, `app.js`, `config.js`, hébergée sur Vercel |
+| Interface (HTML + JS, sans build) | `index.html`, `app.js`, `config.js`, servie sur talentflux.ch/admin/radar |
 | Base de données et connexion | Supabase, projet TalentFlux, tables `radar_*` |
 | IA (CV, matching, e-mails) | Fonction Supabase `ai` (API Anthropic) |
 | Recherche immédiate | Fonction Supabase `search-now` (Apify) |
@@ -33,10 +33,6 @@ Dans Supabase → SQL Editor :
 
 Pour ajouter une personne plus tard : `insert into public.radar_members (email) values ('collegue@talentflux.ch');`
 
-### 2. Connexion
-
-Supabase → Authentication → URL Configuration : ajouter l'adresse Vercel (ex. `https://talentflux-tool.vercel.app`) dans *Redirect URLs*.
-
 ### 3. Fonctions
 
 ```bash
@@ -48,7 +44,9 @@ supabase functions deploy search-now
 
 ### 4. Interface
 
-Mettre l'URL et la clé publique (anon ou publishable) du projet dans `config.js`, puis importer le dépôt dans Vercel (aucun réglage de build : site statique).
+L'outil est servi par le site TalentFlux sur **https://talentflux.ch/admin/radar** (fichiers dans `public/admin/radar` du dépôt `geniuslab-ch/TalentFlux`, lien depuis l'admin). Après une modification de `index.html`, `app.js` ou `config.js` ici, lancer `scripts/sync-to-site.sh ../TalentFlux` puis pousser le site.
+
+Supabase → Authentication → URL Configuration : ajouter `https://talentflux.ch/admin/**` dans *Redirect URLs*.
 
 ### 5. Mise à jour quotidienne
 
