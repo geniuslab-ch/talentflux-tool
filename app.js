@@ -355,11 +355,28 @@ async function load() {
 }
 $('#loginF').onsubmit = async (e) => {
   e.preventDefault();
-  const { error } = await sb.auth.signInWithOtp({ email: $('#lemail').value.trim(), options: { emailRedirectTo: location.origin + location.pathname } });
-  $('#lmsg2').textContent = error ? 'Envoi impossible : ' + error.message : 'Lien envoyé. Ouvrez-le depuis votre boîte mail.';
+  $('#lmsg2').textContent = 'Connexion…';
+  const { error } = await sb.auth.signInWithPassword({ email: $('#lemail').value.trim(), password: $('#lpwd').value });
+  $('#lmsg2').textContent = error ? (/invalid/i.test(error.message) ? 'E-mail ou mot de passe incorrect.' : 'Connexion impossible : ' + error.message) : '';
+};
+$('#forgot').onclick = async () => {
+  const email = $('#lemail').value.trim();
+  if (!email) { $('#lmsg2').textContent = 'Indiquez d\'abord votre e-mail.'; $('#lemail').focus(); return; }
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  $('#lmsg2').textContent = error ? 'Envoi impossible : ' + error.message : 'Un lien pour choisir un nouveau mot de passe vous a été envoyé.';
+};
+$('#newPwdF').onsubmit = async (e) => {
+  e.preventDefault();
+  const { error } = await sb.auth.updateUser({ password: $('#npwd').value });
+  if (error) { $('#nmsg').textContent = 'Échec : ' + error.message; return; }
+  history.replaceState(null, '', location.pathname);
+  $('#login').classList.add('hide'); if (!S.loaded) { S.loaded = true; load(); }
 };
 renderAll();
-sb.auth.onAuthStateChange((_ev, session) => {
+let recovery = /type=recovery/.test(location.hash);
+sb.auth.onAuthStateChange((ev, session) => {
+  if (ev === 'PASSWORD_RECOVERY') recovery = true;
+  if (session && recovery) { $('#login').classList.remove('hide'); $('#loginF').classList.add('hide'); $('#newPwdF').classList.remove('hide'); $('#npwd').focus(); return; }
   $('#login').classList.toggle('hide', !!session);
   if (session && !S.loaded) { S.loaded = true; load(); }
 });

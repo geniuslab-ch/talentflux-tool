@@ -32,7 +32,17 @@ input,select,textarea{border:1px solid var(--line);background:var(--bg);border-r
 .tools{display:flex;gap:8px;justify-content:end;padding:10px 0 0}
 .tools button{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
 </style>
-<div id="login" class="hide"><form id="loginF"><h1>Radar TalentFlux</h1><p class="muted">Connexion par lien envoyé par e-mail.</p><input type="email" id="lemail" required placeholder="votre@email.ch" aria-label="E-mail"><button class="pri" style="width:100%">Recevoir le lien de connexion</button><p class="small muted" id="lmsg2"></p></form></div>
+<div id="login" class="hide">
+<form id="loginF"><h1>Radar TalentFlux</h1><p class="muted">Connexion réservée à l'équipe TalentFlux.</p>
+<input type="email" id="lemail" required autocomplete="username" placeholder="info@talentflux.ch" aria-label="E-mail">
+<input type="password" id="lpwd" required autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe">
+<button class="pri" style="width:100%">Se connecter</button>
+<p class="small" style="margin:10px 0 0"><button type="button" id="forgot" class="co">Mot de passe oublié ?</button></p>
+<p class="small muted" id="lmsg2"></p></form>
+<form id="newPwdF" class="hide"><h1>Nouveau mot de passe</h1><p class="muted">Au moins 10 caractères.</p>
+<input type="password" id="npwd" required minlength="10" autocomplete="new-password" placeholder="Nouveau mot de passe" aria-label="Nouveau mot de passe">
+<button class="pri" style="width:100%">Enregistrer et entrer</button><p class="small muted" id="nmsg"></p></form>
+</div>
 
 <style>
 header{background:var(--band);color:#fff;padding:28px 0 0}
