@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar TalentFlux</title>
+<meta name="claude:search" content="Outil de prospection pour cabinet de recrutement : agrège des offres d'emploi de plusieurs sites, suit les entreprises dans un mini-CRM avec statuts cold, warm et hot, et rapproche des CV importés des annonces ouvertes. Liste d'annonces filtrable, fiches entreprises, matching de candidats et génération d'e-mails de prospection. Ressemble à un tableau de veille commerciale ou un job board privé.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#e9e8f0);--mute:light-dark(#5b6070,#9a9db0);--line:light-dark(#e2e4ea,#262939);--soft:light-dark(#f3f4f8,#151726);--acc:light-dark(#1d2bd8,#8d97ff);--band:light-dark(#1d2bd8,#151a6b);--hot:light-dark(#c8102e,#ff6b7f);--warm:light-dark(#b86a00,#ffb547);--cold:light-dark(#5d6b80,#93a3bb);--ok:light-dark(#137a43,#5fd394)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.1;margin:0}
+a{color:var(--acc)}button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 14px;min-height:44px}
+button.pri{background:var(--acc);color:light-dark(#fff,#0d0e18);border-color:var(--acc);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 11px;min-height:44px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}.muted{color:var(--mute)}.small{font-size:13px}.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#login{position:fixed;inset:0;z-index:30;background:var(--band);color:#fff;display:flex;align-items:center;justify-content:center;padding:20px}
+#login form{background:var(--bg);color:var(--ink);border-radius:14px;padding:28px;width:min(420px,100%)}
+#login h1{font-size:34px;margin-bottom:6px}
+#login input{width:100%;margin:12px 0}
+.tools{display:flex;gap:8px;justify-content:end;padding:10px 0 0}
+.tools button{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+</style>
+<div id="login" class="hide"><form id="loginF"><h1>Radar TalentFlux</h1><p class="muted">Connexion par lien envoyé par e-mail.</p><input type="email" id="lemail" required placeholder="votre@email.ch" aria-label="E-mail"><button class="pri" style="width:100%">Recevoir le lien de connexion</button><p class="small muted" id="lmsg2"></p></form></div>
+
+<style>
+header{background:var(--band);color:#fff;padding:28px 0 0}
+header h1{font-size:clamp(32px,5vw,48px)}
+header .sub{opacity:.85;margin:6px 0 20px;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.18);border-radius:10px 10px 0 0;overflow:hidden}
+.kpis div{background:var(--band);padding:14px 16px}
+.kpis b{display:block;font:600 clamp(26px,4vw,38px)/1 Spectral,serif}
+.kpis span{font-size:13px;opacity:.85}
+@media(max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;padding:14px 14px 12px;text-decoration:none;color:var(--mute);font-weight:500;border-bottom:3px solid transparent}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--acc)}
+</style>
+<header>
+  <div class="wrap">
+    <div class="tools"><button id="expB">Exporter les entreprises (CSV)</button><button id="outB">Déconnexion</button></div>
+    <h1>Radar TalentFlux</h1>
+    <p class="sub" id="runline">Chargement des annonces…</p>
+    <div class="kpis">
+      <div><b id="k1">–</b><span>annonces visibles</span></div>
+      <div><b id="k2">–</b><span>nouvelles cette semaine</span></div>
+      <div><b id="k3">–</b><span>ouvertes depuis 3 sem. et plus</span></div>
+      <div><b id="k4">–</b><span>entreprises à relancer</span></div>
+    </div>
+  </div>
+</header>
+<nav><div class="wrap">
+  <a href="#annonces">Annonces</a><a href="#entreprises">Entreprises</a><a href="#candidats">Candidats (CV)</a><a href="#recherches">Recherches et réglages</a>
+</div></nav>
+
+<style>
+main{padding:22px 0 60px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar input[type=search],.bar input[type=text]{flex:1 1 200px}
+.live{background:var(--soft);border-radius:12px;padding:14px;margin-bottom:16px}
+.live h2{font-size:20px;margin-bottom:8px}
+.jobs{display:grid;gap:0;border-top:1px solid var(--line)}
+.job{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:14px 4px;border-bottom:1px solid var(--line)}
+.job h3{font:600 16px/1.35 Inter,sans-serif}
+.job h3 a{color:var(--ink);text-decoration:none}.job h3 a:hover{text-decoration:underline}
+.meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;color:var(--mute);margin-top:3px}
+.co{background:none;border:0;padding:0;min-height:0;color:var(--acc);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.chip{font-size:12.5px;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.chip.old{background:light-dark(#fff1d6,#3a2a07);color:var(--warm);font-weight:600}
+.chip.new{background:light-dark(#e3f6ea,#0f2e1d);color:var(--ok);font-weight:600}
+.chip.relance{background:light-dark(#e9ecff,#1c2150);color:var(--acc);font-weight:600}
+.st{font-weight:600}.st-hot{color:var(--hot)}.st-warm{color:var(--warm)}.st-cold{color:var(--cold)}.st-contacte{color:var(--acc)}
+.acts{display:flex;gap:6px;align-items:start;flex-wrap:wrap;justify-content:end}
+.acts select{min-width:150px}
+.acts button{padding:8px 11px}
+@media(max-width:700px){.job{grid-template-columns:minmax(0,1fr)}.acts{justify-content:start}}
+.more{margin:16px 0;text-align:center}
+.empty{padding:30px 10px;text-align:center;color:var(--mute)}
+</style>
+<main class="wrap">
+<section id="v-annonces">
+  <div class="live">
+    <h2>Chercher par titre de poste</h2>
+    <form class="bar" id="liveF">
+      <input type="text" id="lq" placeholder="Titre du poste, ex. contrôleur de gestion" required aria-label="Titre du poste">
+      <input type="text" id="ll" value="Lausanne" aria-label="Lieu" style="flex:0 1 170px">
+      <button class="pri" id="lgo">Chercher maintenant</button>
+      <button type="button" id="lsave">Ajouter à la recherche quotidienne</button>
+    </form>
+    <p class="small muted" id="lmsg" style="margin:0">Les résultats s'ajoutent à la liste ci-dessous. La recherche immédiate passe par Indeed ; LinkedIn, jobs.ch et jobup arrivent avec la mise à jour quotidienne.</p>
+  </div>
+  <div class="bar">
+    <input type="search" id="fq" placeholder="Filtrer : poste, entreprise, lieu" aria-label="Filtrer">
+    <select id="fsrc" aria-label="Source"><option value="">Toutes sources</option><option>Indeed</option><option>LinkedIn</option><option>jobs.ch</option><option>jobup.ch</option></select>
+    <select id="fcan" aria-label="Canton"><option value="">Tous cantons</option></select>
+    <select id="fvert" aria-label="Verticale"><option value="">Toutes verticales</option></select>
+    <select id="fage" aria-label="Ancienneté"><option value="">Toutes dates</option><option value="new">Nouvelles (7 j)</option><option value="old">Ouvertes 3 sem. et plus</option></select>
+    <select id="fst" aria-label="Statut entreprise"><option value="">Tous statuts</option><option value="none">Jamais contactée</option><option value="contacte">Contactée</option><option value="warm">Warm</option><option value="hot">Hot</option><option value="relance">Cold à relancer</option></select>
+    <label class="small"><input type="checkbox" id="fag" checked> Masquer les agences</label>
+  </div>
+  <p class="small muted" id="fcount"></p>
+  <div class="jobs" id="jobs"></div>
+  <div class="more"><button id="moreB" class="hide">Afficher plus</button></div>
+</section>
+
+<style>
+.todo{background:light-dark(#e9ecff,#151a45);border-radius:12px;padding:14px 16px;margin-bottom:18px}
+.todo h2{font-size:20px;margin-bottom:6px}
+.todo ul{margin:0;padding-left:18px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line);padding:8px 6px}
+td{border-bottom:1px solid var(--line);padding:10px 6px;vertical-align:top}
+.score{display:flex;align-items:center;gap:8px}.score i{display:block;height:8px;border-radius:4px;background:var(--acc)}
+details.coldl{margin-top:22px}details.coldl summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+</style>
+<section id="v-entreprises" class="hide">
+  <div class="todo" id="todo"></div>
+  <div class="bar"><input type="search" id="cq" placeholder="Chercher une entreprise" aria-label="Chercher une entreprise">
+    <select id="cst" aria-label="Statut"><option value="">Toutes (hors cold)</option><option value="none">Jamais contactée</option><option value="contacte">Contactée</option><option value="warm">Warm</option><option value="hot">Hot</option></select></div>
+  <p class="small muted">Priorité : nombre d'annonces ouvertes, annonces de 3 semaines et plus (poste difficile à pourvoir) et statut. Les agences de placement sont exclues.</p>
+  <div class="scroll"><table class="stack" id="ctab"><thead><tr><th>Entreprise</th><th>Priorité</th><th>Annonces</th><th>Statut</th><th>Relance</th></tr></thead><tbody></tbody></table></div>
+  <details class="coldl"><summary id="coldS">Entreprises cold</summary><p class="small muted">Elles restent masquées dans les annonces, sauf si l'une de leurs offres est ouverte depuis 3 semaines ou plus.</p><div id="coldList"></div></details>
+</section>
+
+<style>
+.drop{border:2px dashed var(--line);border-radius:14px;padding:30px 16px;text-align:center;background:var(--soft)}
+.drop.over{border-color:var(--acc)}
+.drop h2{font-size:24px;margin-bottom:6px}
+.cvs{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:22px;margin-top:22px}
+@media(max-width:760px){.cvs{grid-template-columns:minmax(0,1fr)}}
+.cvlist button{display:block;width:100%;text-align:left;margin-bottom:6px}
+.cvlist button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.prof{background:var(--soft);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.prof h3{font-size:22px}
+.m{padding:12px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px}
+.m .pc{font:600 22px/1 Spectral,serif;color:var(--acc)}
+</style>
+<section id="v-candidats" class="hide">
+  <label class="drop" id="drop" for="cvin">
+    <h2>Déposer un CV</h2>
+    <span class="muted">PDF ou Word (.docx). Claude lit le profil et cherche les annonces qui correspondent.</span><br>
+    <input type="file" id="cvin" accept=".pdf,.docx,.txt" style="margin-top:12px">
+  </label>
+  <p class="small muted" id="cvmsg"></p>
+  <div class="cvs">
+    <div><h2 style="font-size:20px;margin-bottom:10px">Candidats</h2><div class="cvlist" id="cvlist"></div></div>
+    <div id="cvdetail"><p class="muted">Choisissez un candidat ou déposez un CV.</p></div>
+  </div>
+</section>
+
+<style>
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.grid2 h2{font-size:22px;margin-bottom:10px}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+textarea{width:100%;min-height:140px}
+.srcs li{margin-bottom:4px}
+</style>
+<section id="v-recherches" class="hide">
+  <div class="grid2">
+    <div>
+      <h2>Recherches quotidiennes</h2>
+      <p class="small muted">Chaque matin, la mise à jour lance ces recherches sur toutes les sources et ajoute les nouvelles annonces.</p>
+      <form class="bar" id="sF"><input type="text" id="sq" placeholder="Titre du poste" required aria-label="Titre du poste"><input type="text" id="sl" value="Lausanne" aria-label="Lieu" style="flex:0 1 150px"><button class="pri">Ajouter</button></form>
+      <div id="slist"></div>
+    </div>
+    <div>
+      <h2>Sources</h2>
+      <ul class="srcs" id="srcs"></ul>
+      <h2 style="margin-top:22px">Agences à masquer</h2>
+      <p class="small muted">Une par ligne. Ce sont des concurrents, pas des clients : leurs annonces sont masquées par défaut.</p>
+      <textarea id="agT" aria-label="Agences à masquer"></textarea>
+      <button id="agS" style="margin-top:8px">Enregistrer la liste</button> <span class="small muted" id="agM"></span>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(10,12,30,.45);z-index:20;display:flex;justify-content:end}
+.dr{background:var(--bg);width:min(560px,100%);height:100%;overflow:auto;padding:22px 22px 40px;box-shadow:-10px 0 30px rgba(0,0,0,.2)}
+.dr h2{font-size:28px}
+.dr label{display:block;font-size:13px;color:var(--mute);margin-top:12px}
+.dr input,.dr select,.dr textarea{width:100%}
+.stb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.stb button{padding:6px 4px;font-size:14px}
+.stb button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hist{font-size:14px;margin:8px 0 0;padding-left:18px}
+.x{float:right}
+.pitch{white-space:pre-wrap}
+</style>
+<div class="ov hide" id="ov"><div class="dr" role="dialog" aria-modal="true" aria-labelledby="drT" id="dr"></div></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
