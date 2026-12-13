@@ -5,7 +5,8 @@ set -euo pipefail
 SITE="${1:?chemin du dépôt TalentFlux}"
 DEST="$SITE/public/admin/radar"
 mkdir -p "$DEST"
-cp app.js config.js "$DEST/"
+cp app.js "$DEST/"
+sed "s#^export const LOGIN_URL = null;#export const LOGIN_URL = '/admin?next=/admin/radar';#" config.js > "$DEST/config.js"
 python3 - "$DEST/index.html" <<'PY'
 import sys
 h=open('index.html').read()

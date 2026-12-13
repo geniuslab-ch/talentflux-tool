@@ -1,5 +1,8 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
+import * as CFG from './config.js';
+const { SUPABASE_URL, SUPABASE_ANON_KEY } = CFG;
+// Si LOGIN_URL est défini (site TalentFlux), la connexion se fait sur l'admin, pas ici.
+const LOGIN_URL = CFG.LOGIN_URL || null;
 
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -325,7 +328,7 @@ const bindF = (id, key, ev = 'input') => $(id).addEventListener(ev, (e) => { F[k
 bindF('#fq', 'q'); bindF('#fsrc', 'src', 'change'); bindF('#fcan', 'can', 'change'); bindF('#fvert', 'vert', 'change'); bindF('#fage', 'age', 'change'); bindF('#fst', 'st', 'change'); bindF('#fag', 'ag', 'change');
 $('#moreB').onclick = () => { F.limit += 120; renderJobs(); };
 $('#cq').oninput = renderCos; $('#cst').onchange = renderCos;
-$('#outB').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+$('#outB').onclick = async () => { try { sessionStorage.removeItem('tf_admin'); } catch {} await sb.auth.signOut(); if (LOGIN_URL) location.href = '/admin'; else location.reload(); };
 
 /* ---------- données & connexion ---------- */
 async function all(table, order) {
@@ -375,8 +378,10 @@ $('#newPwdF').onsubmit = async (e) => {
 renderAll();
 let recovery = /type=recovery/.test(location.hash);
 sb.auth.onAuthStateChange((ev, session) => {
+  if (!session && LOGIN_URL && ev === 'SIGNED_OUT') return;
   if (ev === 'PASSWORD_RECOVERY') recovery = true;
   if (session && recovery) { $('#login').classList.remove('hide'); $('#loginF').classList.add('hide'); $('#newPwdF').classList.remove('hide'); $('#npwd').focus(); return; }
-  $('#login').classList.toggle('hide', !!session);
+  if (!session && LOGIN_URL && ev === 'INITIAL_SESSION') { location.replace(LOGIN_URL); return; }
+  $('#login').classList.toggle('hide', !!session || !!LOGIN_URL);
   if (session && !S.loaded) { S.loaded = true; load(); }
 });
