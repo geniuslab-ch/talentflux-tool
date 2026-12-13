@@ -99,8 +99,8 @@ create policy "members all" on public.radar_cvs for all to authenticated using (
 create policy "members all" on public.radar_settings for all to authenticated using ((select public.radar_is_member())) with check ((select public.radar_is_member()));
 create policy "members read" on public.radar_runs for select to authenticated using ((select public.radar_is_member()));
 
--- Votre adresse de connexion (à remplacer avant d'exécuter)
-insert into public.radar_members (email) values ('VOTRE_EMAIL@exemple.ch');
+-- Adresse autorisée à se connecter
+insert into public.radar_members (email) values ('info@talentflux.ch');
 
 -- Recherches de départ (verticales TalentFlux)
 insert into public.radar_searches (q, loc) values

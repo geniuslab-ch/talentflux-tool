@@ -28,7 +28,7 @@ Outil privé de prospection pour TalentFlux : il regroupe les offres d'emploi (I
 
 Dans Supabase → SQL Editor :
 
-1. Ouvrir `supabase/migrations/20261213000000_init.sql`, remplacer `VOTRE_EMAIL@exemple.ch` par votre adresse de connexion, puis exécuter.
+1. Ouvrir `supabase/migrations/20261213000000_init.sql`, exécuter (l'accès est réservé à info@talentflux.ch).
 2. Exécuter `supabase/seed.sql` (60 annonces de départ).
 
 Pour ajouter une personne plus tard : `insert into public.radar_members (email) values ('collegue@talentflux.ch');`
